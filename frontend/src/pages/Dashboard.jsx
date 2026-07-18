@@ -1,6 +1,8 @@
 import { useState } from "react";
 
 import Navbar from "../components/layout/Navbar";
+import Footer from "../components/layout/Footer";
+
 import Hero from "../components/dashboard/Hero";
 import KPIGrid from "../components/dashboard/KPIGrid";
 import AnalyticsWorkspace from "../components/dashboard/AnalyticsWorkspace";
@@ -10,10 +12,8 @@ import DatasetPreview from "../components/dashboard/DatasetPreview";
 import api from "../services/api";
 
 export default function Dashboard() {
-  // Entire backend response
   const [dashboardData, setDashboardData] = useState(null);
 
-  // Upload states
   const [loading, setLoading] = useState(false);
   const [uploadComplete, setUploadComplete] = useState(false);
   const [error, setError] = useState(null);
@@ -33,7 +33,6 @@ export default function Dashboard() {
       console.log("Backend Response");
       console.log(response.data);
 
-      // Store complete response
       setDashboardData(response.data);
 
       setUploadComplete(true);
@@ -48,23 +47,25 @@ export default function Dashboard() {
     }
   }
 
-  // Existing components expect analytics only
   const analytics = dashboardData?.analytics ?? null;
 
   return (
-    <div className="min-h-screen bg-slate-950">
+    <div className="min-h-screen bg-slate-950 flex flex-col">
 
+      {/* ================= NAVBAR ================= */}
       <Navbar />
 
+      {/* ================= HERO ================= */}
       <Hero
         onUpload={uploadDataset}
         loading={loading}
       />
 
-      {/* Upload Status */}
+      {/* ================= STATUS ================= */}
       {uploadComplete && (
-        <div className="mx-auto mt-6 max-w-7xl px-6">
-          <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-4">
+        <div className="mx-auto mt-6 w-full max-w-7xl px-6">
+          <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4 shadow-lg">
+
             <div className="flex items-center justify-between">
 
               <div>
@@ -85,28 +86,41 @@ export default function Dashboard() {
               )}
 
             </div>
+
           </div>
         </div>
       )}
 
-      {/* Error Message */}
+      {/* ================= ERROR ================= */}
       {error && (
-        <div className="mx-auto mt-6 max-w-7xl px-6">
-          <div className="rounded-lg border border-red-500/30 bg-red-500/10 p-4">
+        <div className="mx-auto mt-6 w-full max-w-7xl px-6">
+
+          <div className="rounded-xl border border-red-500/30 bg-red-500/10 p-4 shadow-lg">
+
             <p className="text-sm text-red-300">
               {error}
             </p>
+
           </div>
+
         </div>
       )}
 
-      <KPIGrid analytics={analytics} />
+      {/* ================= DASHBOARD ================= */}
+      <main className="flex-1">
 
-      <DatasetPreview analytics={analytics} />
+        <KPIGrid analytics={analytics} />
 
-      <AnalyticsWorkspace analytics={analytics} />
+        <DatasetPreview analytics={analytics} />
 
-      <AIExecutiveBrief analytics={analytics} />
+        <AnalyticsWorkspace analytics={analytics} />
+
+        <AIExecutiveBrief analytics={analytics} />
+
+      </main>
+
+      {/* ================= FOOTER ================= */}
+      <Footer />
 
     </div>
   );
